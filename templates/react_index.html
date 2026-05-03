@@ -1,0 +1,243 @@
+{% extends "react_base.html" %} {% block extra_head %}
+<link rel="stylesheet" href="static/default.css" />
+
+<style>
+  body,
+  html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #020617;
+    font-family: "Poppins", sans-serif;
+    height: 100%;
+  }
+
+  /* --- Hologram Token Panel --- */
+  .holo-panel {
+    position: absolute;
+    top: 15%;
+    left: 5%;
+    width: 280px;
+    height: 420px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(0, 255, 213, 0.06);
+    border: 1px solid rgba(0, 255, 213, 0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 25px rgba(0, 255, 213, 0.15);
+    animation: floatY 6s ease-in-out infinite;
+    z-index: 50;
+  }
+
+  .holo-title {
+    font-size: 16px;
+    color: #00ffe1;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .token-line {
+    height: 12px;
+    margin: 8px 0;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #00ffe1, #007bff);
+    opacity: 0.75;
+    animation: shimmer 2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes floatY {
+    0% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-18px);
+    }
+    100% {
+      transform: translateY(0px);
+    }
+  }
+
+  /* --- Right quantum halo --- */
+  .quantum-orb {
+    position: absolute;
+    right: 5%;
+    top: 25%;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #7b2ff7 0%,
+      #4a00e0 60%,
+      transparent 80%
+    );
+    box-shadow: 0 0 45px rgba(136, 67, 255, 0.45);
+    animation: orbPulse 6s infinite ease-in-out;
+    z-index: 40;
+  }
+
+  @keyframes orbPulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.75;
+    }
+    50% {
+      transform: scale(1.15);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0.75;
+    }
+  }
+
+  /* --- Title section --- */
+  .hero-box {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 900px;
+    text-align: center;
+    z-index: 100;
+  }
+
+  .project-title {
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1.4;
+    background: linear-gradient(90deg, #00ffe1, #7b2ff7, #ff33cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 40px rgba(0, 255, 255, 0.2);
+  }
+
+  .project-sub {
+    margin-top: 12px;
+    color: #c7d7ff;
+    font-size: 17px;
+  }
+
+  .hero-btn {
+    margin-top: 28px;
+    padding: 12px 32px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #00ffe1, #007bff);
+    color: #000;
+    transition: 0.25s;
+    box-shadow: 0 0 18px rgba(0, 255, 225, 0.35);
+  }
+
+  .hero-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px rgba(0, 255, 225, 0.6);
+  }
+
+  /* Navbar fix */
+  #navbar-root {
+    position: relative;
+    z-index: 200;
+  }
+</style>
+
+{% endblock extra_head %} {% block content %}
+
+<!-- NAVBAR -->
+<section class="position-relative text-center ms-5 me-5">
+  <div
+    id="navbar-root"
+    data-theme="light"
+    data-logo="Quantum Text Classifier"
+    data-logo-position="left"
+    data-nav-align="right"
+    data-rounded="true"
+    data-animate-type="animate__zoomInDown"
+    data-nav-items='[
+      {"name":"Home","link":"/","icon":"fa-solid fa-house"},
+      {"name":"Admin","link":"/admin/login","icon":"fa-solid fa-user-gear"},
+      {"name":"User","link":"/user/register","icon":"fa-solid fa-user"}
+    ]'
+  ></div>
+</section>
+
+<!-- Hero Section (Center) -->
+<div class="hero-box">
+  <h1 class="project-title">
+    Hybrid Quantum-Classical Text Classification With
+    BIGRU Enhancement
+  </h1>
+
+  <a href="/project_info" class="hero-btn">Explore Project</a>
+</div>
+
+<!-- Background (Three.js) -->
+<canvas id="quantumCanvas"></canvas>
+
+<!-- Navbar React -->
+<script
+  type="text/babel"
+  src="{{ url_for('static', filename='react_components/Navbar.js') }}"
+></script>
+
+<!-- THREE.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+  const canvas = document.getElementById("quantumCanvas");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
+  );
+  camera.position.set(0, 0, 6);
+
+  // Soft ambient stars
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 600;
+  const starPos = [];
+
+  for (let i = 0; i < starCount; i++) {
+    starPos.push((Math.random() - 0.5) * 15);
+    starPos.push((Math.random() - 0.5) * 10);
+    starPos.push(Math.random() * -5);
+  }
+
+  starGeo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(starPos, 3)
+  );
+  const starMat = new THREE.PointsMaterial({ color: 0x00ffe1, size: 0.015 });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  // Animate
+  function animate() {
+    requestAnimationFrame(animate);
+    stars.rotation.y += 0.0008;
+    renderer.render(scene, camera);
+  }
+  animate();
+</script>
+
+{% endblock content %}

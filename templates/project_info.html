@@ -1,0 +1,227 @@
+{% extends "react_base.html" %}
+<head>
+  {% block extra_head %}
+  <link rel="stylesheet" href="static/default.css" />
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: auto;
+      height: 100%;
+      background: #020510;
+      font-family: "Poppins", sans-serif;
+    }
+
+    /* Canvas Background */
+    #background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Floating Traffic Icons */
+    .traffic-icon {
+      position: fixed;
+      font-size: 20px;
+      color: #00eaff;
+      opacity: 0.15;
+      z-index: 3;
+      pointer-events: none;
+      text-shadow: 0 0 10px #00eaff;
+    }
+
+    /* Neon flowing road lines */
+    .road-lines {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 200px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+          to right,
+          transparent 0,
+          transparent 40px,
+          rgba(0, 255, 255, 0.15) 41px
+        ),
+        repeating-linear-gradient(
+          to top,
+          transparent 0,
+          transparent 30px,
+          rgba(0, 255, 255, 0.08) 31px
+        );
+      animation: moveRoad 8s linear infinite;
+      opacity: 0.35;
+      z-index: 2;
+    }
+
+    @keyframes moveRoad {
+      from {
+        background-position: 0 0;
+      }
+      to {
+        background-position: 300px 300px;
+      }
+    }
+  </style>
+
+  {% endblock extra_head %}
+</head>
+
+<body>
+  {% block content %}
+
+  <!-- Canvas + Road Background -->
+  <canvas id="background"></canvas>
+  <div class="road-lines"></div>
+
+  <!-- CARD ROOT -->
+  <div
+    id="card-root"
+    data-title="Project Abstract"
+    data-text="Quantum Learning: Superposition describes a quantum system’s ability to exist in multiple states simultaneously, like a quantum bit (qubit) being both 0 and 1 at once. Entanglement is the mysterious, interconnected relationship between two or more quantum particles, where their fates are linked, and the state of one instantly influences the state of the others, regardless of distance. Together, these phenomena are key to quantum computing, allowing qubits to perform multiple calculations at once and creating powerful and more optimized features than traditional AI algorithms.
+In propose paper author enhancing text classification by integrating Quantum computing with self-attention layer and classical neural network. Propose CQKSAN (Complex Quantum Kernel Self-Attention Network), a novel model that leverages quantum circuits and self-attention mechanisms to boost text classification performance. By applying quantum transfer learning, CQKSAN harnesses the strengths of pre-trained classical models and enhances them with quantum capabilities. In propose work author has used BERT model to convert text into numeric embedding and then this embedding will be input to propose hybrid model (combination of classical neural network + quantum + self-attention). Propose CQKSAN hybrid model tested on multiple dataset such as SPAM SMS, Movie Review (MR), Stanford sentiment (SST) and many more. Propose model is compared with many other algorithms like LSTM, BERT and ROBERTA and then measured each algorithm performance in terms of accuracy and Matthews Correlation Coefficient (MCC). Among all algorithm propose CQKSAN giving highest accuracy.
+MCC metrics is a correlation measure specifically designed for Boolean variables, making it particularly suitable for evaluating unbalanced binary classifiers. MCC offers a more comprehensive understanding of model performance by considering true and false positives and negatives, thereby giving a balanced view of the classifier’s effectiveness. 
+Self-Attention: Attention in deep learning allows a model to focus on the most relevant parts of its input data when performing a task, much like humans focus on specific details. It works by assigning weights to different parts of the input, so the model can prioritize information that is more important for a given step or prediction. This technique is crucial for handling long and complex sequences, such as those in natural language processing (NLP) and computer vision, and has led to significant performance improvements.  
+Note: training all algorithms on all dataset will be time consuming so we have used Movie Review dataset and then implemented existing LSTM algorithm along with propose CQKSAN algorithm.
+Extension Concept: Propose CQKSAN is giving best accuracy which can be further improve by optimizing features with additional temporal layers called BIGRU. BIGRU (Bidirectional Gated Recurrent Unit) in deep learning is used for processing sequential data by analysing it in both forward and backward directions, providing a more complete contextual understanding than a standard RNN or GRU. It combines two GRU networks, one processing the sequence from start to end and the other from end to start, merging their outputs to capture dependencies from both past and future. This makes BIGRU effective for tasks like natural language processing, DNA sequence analysis, and time-series forecasting by understanding the full context for accurate predictions and analysis.
+
+"
+    data-subtext=""
+  ></div>
+
+  <div
+    id="cards-root"
+    class="d-flex justify-content-center flex-wrap mt-5"
+  ></div>
+
+  <div style="display: flex; justify-content: center">
+    <a href="/" class="btn">Back to Home</a>
+  </div>
+
+  <!-- React Components -->
+  <script
+    type="text/babel"
+    src="{{ url_for('static', filename='react_components/GlossyCard.js') }}"
+  ></script>
+  <script type="application/json" id="card-data">
+    {{ card_data | tojson | safe }}
+  </script>
+
+  <script
+    type="text/babel"
+    src="{{ url_for('static', filename='react_components/InfoCard.js') }}"
+  ></script>
+
+  <!-- Background Animation Script -->
+  <script>
+    const canvas = document.getElementById("background");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+      constructor(radius, speed, size, color) {
+        this.radius = radius;
+        this.angle = Math.random() * Math.PI * 2;
+        this.speed = speed;
+        this.size = size;
+        this.color = color;
+      }
+
+      update() {
+        this.angle += this.speed;
+      }
+
+      draw(cx, cy) {
+        const x = cx + Math.cos(this.angle) * this.radius;
+        const y = cy + Math.sin(this.angle) * this.radius;
+
+        ctx.beginPath();
+        ctx.arc(x, y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    const particles = [];
+    const colors = ["#00aaff", "#0099ff", "#33ccff", "#66e0ff"];
+
+    for (let i = 0; i < 120; i++) {
+      const radius = 200 + Math.random() * 350;
+      const speed = 0.0009 + Math.random() * 0.002;
+      const size = Math.random() * 3 + 1;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      particles.push(new Particle(radius, speed, size, color));
+    }
+
+    function animationLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      const gradient = ctx.createRadialGradient(cx, cy, 30, cx, cy, 400);
+      gradient.addColorStop(0, "rgba(0, 200, 255, 0.2)");
+      gradient.addColorStop(1, "transparent");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p) => {
+        p.update();
+        p.draw(cx, cy);
+      });
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    animationLoop();
+
+    // Floating Traffic Icons
+    const icons = ["🚗", "🚕", "🚙", "🚓", "🚚", "🚦", "🚧"];
+
+    for (let i = 0; i < 25; i++) {
+      const icon = document.createElement("div");
+      icon.classList.add("traffic-icon");
+      icon.innerText = icons[Math.floor(Math.random() * icons.length)];
+      icon.style.left = Math.random() * window.innerWidth + "px";
+      icon.style.top = Math.random() * window.innerHeight + "px";
+      document.body.appendChild(icon);
+    }
+
+    anime({
+      targets: ".traffic-icon",
+      translateY: [
+        {
+          value: anime.random(-40, 40),
+          duration: 5000,
+          easing: "easeInOutSine",
+        },
+      ],
+      translateX: [
+        {
+          value: anime.random(-40, 40),
+          duration: 5000,
+          easing: "easeInOutSine",
+        },
+      ],
+      opacity: [{ value: [0.15, 0.4], duration: 3000 }],
+      loop: true,
+      direction: "alternate",
+      delay: anime.stagger(120),
+    });
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+  {% endblock content %}
+</body>
